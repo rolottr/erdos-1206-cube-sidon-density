@@ -1,0 +1,16 @@
+{
+  "constants": {
+    "a_max": 8478,
+    "cert_sha256": "3054000185ee292861b07aa2bc2b385239347bc86f0bcf9eb143153eb4da1cfb",
+    "h_max": 250000,
+    "ie_additive_const": 1137897897984,
+    "num_collisions": 115261,
+    "num_levels": 64,
+    "num_primes": 28,
+    "p_max": 107,
+    "total_weighted_entries": 351183,
+    "ub_ceil6": "0.886145",
+    "ub_ceil9": "0.886144971"
+  },
+  "script_sha256": "37aca0a66573773a2238db139d30f80af0367c5e33efa40789c2df74e94961b7"
+}
