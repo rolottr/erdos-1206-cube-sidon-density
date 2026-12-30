@@ -1,0 +1,9 @@
+{
+  "script": "verify.py",
+  "script_sha256": "7ec46b40b4231a848a5972a37ed685a52e9dcec2f215b198afa85c1a55b8f3d7",
+  "constants": {
+    "edges": 566,
+    "probes": 32,
+    "survivors": 4
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "script": "verify.py",
+  "script_sha256": "823937b7e1a6ebc4a0152b02720b38ba90e1d536b9914eabdcd5ff902c87ed8f",
+  "constants": {
+    "denominator": 3,
+    "cases": 180
+  }
+}

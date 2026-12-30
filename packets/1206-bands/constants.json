@@ -1,0 +1,10 @@
+{
+  "script": "verify.py",
+  "script_sha256": "a6847a0e6c02b9482296ac0d7ac767c7210fcb572a34a8e32aeb8547269bb1c1",
+  "constants": {
+    "edges": 590,
+    "fractions": 50398,
+    "masks": 65,
+    "margin": "11791/4500000"
+  }
+}

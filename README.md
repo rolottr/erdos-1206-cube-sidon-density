@@ -1,57 +1,65 @@
-# Erdős Problem #1206: Improved Asymptotic Density Upper Bound for Cube-Sidon Sets ($\limsup |A|/N \le \text{<!-- const:ub_ceil6 -->0.886145<!-- /const -->}$)
+# Sidon sets of cubes · Erdős #1206
 
-**Outcome: PARTIAL.** Let $A \subseteq \{1, \dots, N\}$ be a *cube-Sidon* set, meaning all pairwise sums $a^3 + b^3$ ($a \le b$ in $A$) are distinct. Erdős Problem #1206 asks whether $|A| \gg N$ is possible. We prove, via a self-certifying exact integer-weight packing certificate verified with zero external solver trust in Python 3 standard library:
+**v0.2.0 · Partial results**
+Nicolas Fernando Martini · [nmartini.dev@gmail.com](mailto:nmartini.dev@gmail.com)
 
-1. **Asymptotic upper bound:**
-   $$\limsup_{N \to \infty} \frac{|A \cap \{1, \dots, N\}|}{N} \le \text{<!-- const:ub_ceil9 -->0.886144971<!-- /const -->} \quad (\le \text{<!-- const:ub_ceil6 -->0.886145<!-- /const -->}),$$
-   strictly improving the December 2026 record $\limsup |A|/N \le 0.898372613$ ($\le 0.898373$; Bitmatico, Zenodo 25582645).
-2. **Explicit all-$N$ bound:**
-   $$|A \cap \{1, \dots, N\}| < \text{<!-- const:ub_ceil9 -->0.886144971<!-- /const -->}\,N + \text{<!-- const:ie_additive_const -->1137897897984<!-- /const -->} \qquad \text{for every } N \ge 1.$$
+A root set $A$ is cube-Sidon if equal sums $a^3+b^3=c^3+d^3$ with $a,b,c,d\in A$ force the two pairs to agree up to order. Repeated entries are allowed. Write $g_3(N)$ for the maximum size of such a subset of $\{1,\ldots,N\}$.
 
-The main question of Erdős Problem #1206 (whether $\limsup |A|/N > 0$ or $= 0$) remains open.
+**Neither part of [Erdős #1206](https://www.erdosproblems.com/1206) is settled.** Part (i) asks whether some fixed $c>0$ gives $g_3(N)\ge cN$ for every sufficiently large $N$. The set can change with $N$. Part (ii) asks for one infinite cube-Sidon set of roots of positive lower natural density, following the [formal statement](https://github.com/google-deepmind/formal-conjectures/blob/4679f3b8fc7b14b9fd3bc0a775e8847774225aca/FormalConjectures/ErdosProblems/1206.lean). Restricting such a set to positive roots up to $N$ would answer (i) affirmatively. The upper bounds below allow positive density.
 
-## Proof Method (Exact Rational Dual Certificate)
+| Quantity | Upper bound | Lean implication in [Orbit.lean](lean/LocalCubes/Orbit.lean) |
+| --- | ---: | --- |
+| $\limsup_{N\to\infty} g_3(N)/N$ | **0.875144426857** | `envelope_certificate` |
+| Lower natural density of any one cube-Sidon set | **0.841882109** | `harmonic_certificate` |
+| Upper logarithmic density of the same set | **0.841882109** | `harmonic_certificate` |
 
-Let $P$ be the first **<!-- const:num_primes -->28<!-- /const -->** primes (up to $p_{\max} = \text{<!-- const:p_max -->107<!-- /const -->}$), with rough density $\rho = \prod_{p \in P}(1 - 1/p)$. Every positive integer factors uniquely as $n = g q$ with $g$ $P$-smooth and $q$ $P$-rough ($\gcd(q, \prod P) = 1$). Since cube collisions $a^3 + d^3 = b^3 + c^3$ ($1 \le a < b < c < d$) are scale-invariant, for each $P$-rough $q \le N$ the missing smooth elements $\{g \le N/q : gq \notin A\}$ must hit every $P$-smooth collision in $[1, N/q]$; hence there are at least $\tau_P(\lfloor N/q \rfloor)$ of them.
+The first bound also applies to the upper natural density of any fixed set. The smaller bound uses the limsup of the sum of $1/n$ over positive roots up to $N$, divided by $\log N$. Summation by parts transfers it to lower natural density.
 
-For each certificate level $1 \le i \le \text{<!-- const:num_levels -->64<!-- /const -->}$ with cutoff $h_i \le \text{<!-- const:h_max -->250000<!-- /const -->}$, we exhibit explicit positive integer weights $w_e > 0$ on $P$-smooth cube collisions $e = \{a, b, c, d\} \subseteq [1, h_i]$ such that:
-- every smooth integer $x$ has incident weight $\sum_{e \ni x} w_e \le D_i$, and
-- total weight $W_i = \sum_e w_e > (a_i - 1) D_i$.
+## How the certificates work
 
-Any hitting set $H$ of size $|H|$ satisfies $W_i \le \sum_e w_e |e \cap H| = \sum_{x \in H} \sum_{e \ni x} w_e \le D_i |H|$, proving $\tau_P(h_i) \ge a_i$ with zero solver trust. Setting $\delta_i = a_i - a_{i-1}$ ($a_0 = 0$) and summing over $P$-rough $q \le N$ gives:
-$$N - |A| \ge \sum_{i} \delta_i R_P(N / h_i),$$
-where $R_P(x)$ counts $P$-rough integers in $[1, x]$. By inclusion–exclusion over the $2^{|P|}$ squarefree divisors of $\prod_{p \in P} p$, $R_P(x) > \rho x - 2^{|P|-1}$, yielding
-$$|A| < \left(1 - \rho \sum_{i} \frac{\delta_i}{h_i}\right) N + a_{\max} \cdot 2^{|P|-1},$$
-with $a_{\max} = \text{<!-- const:a_max -->8478<!-- /const -->}$ and exact rational leading coefficient bounded above by **<!-- const:ub_ceil9 -->0.886144971<!-- /const -->**.
+Factor a positive root as $rs$, where $s$ has only prime factors at most 311 and $r$ has none of those factors. For each fixed $r$, a row of $m$ disjoint pairs with equal cube sums forces at least $m-1$ omissions among the scaled roots. Nonnegative weights on the rows turn these requirements into a lower bound on omissions without counting a vertex beyond its capacity.
 
-## Certificate Summary
+The [assigned intervals](packets/smooth/proof.md) give a ceiling of 0.875172475. The [improved calculation](packets/1206-orbit/proof.md) takes the strongest integer bound available at each cutoff across all 23 packings. The resulting 22,617 jumps end at 23,072 omissions. A separate packing with reciprocal vertex weights gives the logarithmic estimate.
 
-| Quantity | Value |
-|---|---|
-| Prime set $P$ | First <!-- const:num_primes -->28<!-- /const --> primes ($p \le \text{<!-- const:p_max -->107<!-- /const -->}$) |
-| Cutoff $h_{\max}$ | <!-- const:h_max -->250000<!-- /const --> |
-| Distinct $P$-smooth collisions used | <!-- const:num_collisions -->115261<!-- /const --> |
-| Certified levels $(h_i, a_i)$ | <!-- const:num_levels -->64<!-- /const --> (with $\tau_P(h_{\max}) \ge \text{<!-- const:a_max -->8478<!-- /const -->}$) |
-| Total nonzero weighted entries | <!-- const:total_weighted_entries -->351183<!-- /const --> |
-| Certified $\limsup |A|/N$ upper bound | **<!-- const:ub_ceil9 -->0.886144971<!-- /const -->** ($\le \text{<!-- const:ub_ceil6 -->0.886145<!-- /const -->}$) |
-| Explicit additive constant $a_{\max} 2^{|P|-1}$ | <!-- const:ie_additive_const -->1137897897984<!-- /const --> |
-| `cert_1206.json.gz` SHA-256 | `<!-- const:cert_sha256 -->3054000185ee292861b07aa2bc2b385239347bc86f0bcf9eb143153eb4da1cfb<!-- /const -->` |
+### Scope of verification
 
-## Context and Credit
+* **Lean 4.34.1** proves the orbit inequalities, disjointness, harmonic estimates, Abel summation and numerical implications from the finite packing hypotheses. It also proves [local collision and deletion bounds](lean/LocalCubes.lean). For fixed positive $m,h$, every residue modulo $m$ contains $\gg_{m,h} N\log N$ distinct ordered collisions in $(N,(1+1/h)N]$ for all large $N$. Making that progression segment cube-Sidon requires linearly many deletions. The [thinning and Euler results](lean/README.md) restrict the collisions in a positive-lower-density subset. That subset depends on the chosen parameters.
+* **Python** checks the [two compressed tables](packets/smooth/data), including cube identities, smoothness, weights, capacities, rounding and rational comparisons. The tables and the correspondence between the scripts and Lean hypotheses are outside the kernel. The other four packets test finite examples and boundary cases.
+* **Prose** covers the [projective and polynomial phase arguments](lean/Extensions.md), additional [Euler content estimates](packets/1206-euler/proof.md), and a [band selection argument](packets/1206-bands/proof.md) for a single set with order $x^{8/9}/(\log x)^{2/3}$ roots in every large doubling interval. The latter uses [external counting and independence results](packets/1206-bands/counting.md) and still gives density zero. These arguments require separate review.
 
-Prior work consulted on 25 December 2026:
-- Epoch Research (`epoch-research/LeanOpenProblems`, Dec 2026): Lean formalization of $|A| \le 0.938488 N + 254$;
-- Txena (EPAD `smsbjp`, Dec 2026): Lean 4 proof of $|A| \le 0.924575667 N + 2^{20}$ using 12 primes and 256 disjoint collisions;
-- Bitmatico (EPAD `tzjs2f`, [Zenodo 25582645](https://zenodo.org/records/25582645), 23 Dec 2026): 24 primes, $h \le 10\,000$, 130 levels giving $\limsup |A|/N \le 0.898372613$ ($\le 0.898373$), $|A| \le 0.898791 N + 122\,705$, and $|A| \le 0.9 N$ for all $N \ge 34$;
-- `backlands420` ([`backlands420/erdos-1206-exact-to-439`](https://github.com/backlands420/erdos-1206-exact-to-439), 25 Dec 2026) and `thpvz1437` / OEIS A401479: exact finite values of $a(N)$ up to $N = 439$.
+## Reproduction
 
-Our contribution extends the smooth-rough fractional-packing method to $h_{\max} = \text{<!-- const:h_max -->250000<!-- /const -->}$ with compact sparse integer-weight dual certificates, improving the asymptotic upper bound from $0.898373$ to **<!-- const:ub_ceil6 -->0.886145<!-- /const -->**.
-
-## Verification (< 8 seconds, Python 3.8+ stdlib only)
+Use Python 3.10 or later with the standard library, Bash, GNU coreutils and [Elan](https://github.com/leanprover/elan). Run from the repository root.
 
 ```sh
-python3 verify.py                       # Exact integer + Fraction verification of cert_1206.json.gz
-python3 verify.py --self-test           # Planted bad identity, inflated a_i, load violation + control
-python3 verify.py --self-test-violation # Exits 10 with VIOLATION: on planted fault
-python3 independent/crosscheck.py       # Independent Counter + dual telescoping Fraction crosscheck
+sha256sum --strict -c SHA256SUMS
+python3 verify_gate0.py
+(cd lean && lake exe cache get)
+./verify_lean.sh
 ```
+
+Gate 0 recomputes the constants in a temporary directory, checks marked values in the proof notes, and exercises planted failures and controls. For just the two headline estimates, run `python3 packets/1206-orbit/verify.py`. The Lean script builds and replays all eight local modules and compares [33 axiom reports](lean/axioms.txt) against the audited dependencies. It does not import the numerical tables or the upstream conjectures.
+
+### Original v0.1.0 certificate
+
+The [original proof and instructions](https://github.com/rolottr/erdos-1206-cube-sidon-density/blob/119056aab23964645d781eb770cb272b9646d574/README.md) use 28 primes and 64 levels. The original certificate, constants and both checkers are unchanged. They still give $g_3(N)<0.886144971N+1137897897984$ for every positive $N$.
+
+```sh
+python3 verify.py
+python3 verify.py --self-test
+status=0
+python3 verify.py --self-test-violation || status=$?
+test "$status" -eq 10
+python3 independent/crosscheck.py
+```
+
+## Prior work
+
+* [Txena](https://erdosproblemaday.com/submission/smsbjp) and [Bitmatico](https://zenodo.org/records/25582645) used finite packings. Bitmatico reported an asymptotic ceiling of 0.898373. The [earlier certificate in this repository](https://erdosproblemaday.com/submission/8fcjqv) gives 0.886144971.
+* The local construction adapts [Jonathan Agustin’s parametrization and counting strategy](https://zenodo.org/records/25166279), especially §2 and Appendices B and D. [Garaev, Garayev and Konyagin](https://arxiv.org/abs/2602.08807) study collisions and Sidon sets in short intervals.
+* [Davis and Codex](https://itsdavis.com/solved-conjectures/results/erdos-1206-sidon-cubes/) and [Bennet Luis Koch](https://zenodo.org/records/25694385) study infinite constructions at exponent $8/9$. Koch reports order $x^{8/9}/\log x$ in each large doubling interval.
+* [OEIS A401479](https://oeis.org/A401479) and [Camilo Mariño’s computation through 560](https://github.com/camilomarino/erdos-1206-exact-560) concern finite maxima. We have not independently verified these external computations.
+
+On 30 December 2026, [Erdős Ledger](https://erdosledger.com/api/problems/1206), [Erdős Problems AI](https://erdosproblems.ai/problems/1206), [Erdős Problem a Day](https://erdosproblemaday.com/problem/1206) and [MathMining](https://mathmining.xyz/) listed the problem as open. The [statement audits](https://github.com/BoltonBailey/formal-conjectures-ai-review/tree/main/audits/FormalConjectures/ErdosProblems/1206) discuss the formulation. No priority claim is made.
+
+The [license](LICENSE) covers the v0.2.0 additions.

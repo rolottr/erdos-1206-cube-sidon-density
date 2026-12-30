@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite this release when using the formalization or certificates."
+title: "Sidon sets of cubes — Partial results on Erdős #1206"
+version: 0.2.0
+authors:
+  - given-names: Nicolas Fernando
+    family-names: Martini
+    email: nmartini.dev@gmail.com
+repository-code: "https://github.com/rolottr/erdos-1206-cube-sidon-density"

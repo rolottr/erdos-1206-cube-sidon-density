@@ -1,0 +1,9 @@
+{
+  "script": "verify.py",
+  "script_sha256": "eefd22512d132291e547a6d0aec797513e55454746a99295274cd8a530db3782",
+  "constants": {
+    "total": 61056,
+    "ordered": 2749,
+    "chart": 90
+  }
+}

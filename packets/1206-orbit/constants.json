@@ -1,0 +1,9 @@
+{
+  "script": "verify.py",
+  "script_sha256": "fce459251b29b712dd300f5df4105ed4b1bda738a0a4bea36b64f23440325b62",
+  "constants": {
+    "scaled": "438776216717047687528183135694264680416",
+    "jumps": 22617,
+    "level": 23072
+  }
+}

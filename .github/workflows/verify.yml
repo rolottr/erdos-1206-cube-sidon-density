@@ -1,0 +1,43 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  certificates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - run: sha256sum --strict -c SHA256SUMS
+      - name: Replay the original certificate and its independent cross-check
+        run: |
+          python3 verify.py
+          python3 verify.py --self-test
+          status=0
+          python3 verify.py --self-test-violation || status=$?
+          test "$status" -eq 10
+          python3 independent/crosscheck.py
+      - name: Recompute both tables, calibrations and controls
+        run: python3 verify_gate0.py
+
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          lake-package-directory: lean
+          auto-config: "false"
+          build: "false"
+          use-github-cache: "false"
+          use-mathlib-cache: "true"
+      - name: Build, replay all local modules and audit the 33 declarations
+        run: ./verify_lean.sh
